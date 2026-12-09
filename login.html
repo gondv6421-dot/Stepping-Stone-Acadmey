@@ -2,225 +2,134 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stepping Stone Academy - Login</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #eaf3ff, #ffffff);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .login-box {
-      width: 100%;
-      max-width: 400px;
-      background: white;
-      padding: 30px 24px;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(0, 50, 120, 0.12);
-    }
-
-    h2 {
-      text-align: center;
-      color: #0756a5;
-      margin: 0 0 8px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #667085;
-      margin-bottom: 25px;
-    }
-
-    label {
-      display: block;
-      margin: 15px 0 7px;
-      font-weight: bold;
-      color: #26364a;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #ccd6e2;
-      border-radius: 8px;
-      font-size: 16px;
-      background: white;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 22px;
-      background: #0756a5;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    #message {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 14px;
-      line-height: 1.5;
-      color: #b42318;
-    }
-
-    .back {
-      display: block;
-      text-align: center;
-      margin-top: 20px;
-      color: #0756a5;
-      text-decoration: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stepping Stone Academy Login</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;padding:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#eaf3ff,#fff);
+}
+.login-box{
+  background:white;width:100%;max-width:400px;
+  padding:30px 24px;border-radius:16px;
+  box-shadow:0 8px 30px #0756a522;
+}
+h2{text-align:center;color:#0756a5}
+p{text-align:center;color:#667085}
+label{display:block;margin:16px 0 7px;font-weight:bold}
+input,select{
+  width:100%;padding:13px;border:1px solid #ccd6e2;
+  border-radius:8px;font-size:16px;background:white;
+}
+button{
+  width:100%;padding:14px;margin-top:22px;
+  background:#0756a5;color:white;border:0;
+  border-radius:8px;font-size:16px;font-weight:bold;
+}
+button:disabled{opacity:.6}
+#message{margin-top:15px;line-height:1.5}
+</style>
 </head>
-
 <body>
+<div class="login-box">
+<h2>Stepping Stone Academy</h2>
+<p>Welcome! Please Login</p>
 
-  <div class="login-box">
-    <h2>Stepping Stone Academy</h2>
-    <p class="subtitle">Welcome! Please Login</p>
+<form id="loginForm">
+<label for="role">Select Your Portal</label>
+<select id="role" required>
+<option value="">Select Portal</option>
+<option value="student">Student</option>
+<option value="parent">Parent</option>
+<option value="teacher">Teacher</option>
+<option value="admin">School Admin</option>
+</select>
 
-    <form id="loginForm">
+<label for="email">Email Address</label>
+<input type="email" id="email" placeholder="Enter email" required>
 
-      <label for="role">Select Your Portal</label>
-      <select id="role" required>
-        <option value="">Select Portal</option>
-        <option value="student">Student</option>
-        <option value="parent">Parent</option>
-        <option value="teacher">Teacher</option>
-        <option value="admin">School Admin</option>
-      </select>
+<label for="password">Password</label>
+<input type="password" id="password" placeholder="Enter password" required>
 
-      <label for="email">Email Address</label>
-      <input
-        type="email"
-        id="email"
-        placeholder="Enter your email"
-        required
-      >
+<button type="submit" id="loginButton">Login</button>
+<p id="message" role="status"></p>
+</form>
+<a href="index.html">Back to Home</a>
+</div>
 
-      <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        placeholder="Enter your password"
-        required
-      >
+<script type="module">
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-      <button type="submit" id="loginButton">
-        Login
-      </button>
+// Apni Supabase details yahan dalein
+const SUPABASE_URL = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmZ2pvcGl2eXNzdXJ3bmF1aGJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTY5MDcsImV4cCI6MjExMjIzMjkwN30.yB-1vGxyiEStv5XUoQELLPzftqBFx-4J3WfMD__rgco";
+const SUPABASE_KEY = "sb_publishable_jdPcGa5os_Sgxy-GIyl8vg_OVuhOJZL";
 
-      <p id="message" role="status"></p>
-    </form>
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    <a class="back" href="index.html">Back to Home</a>
-  </div>
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
 
-  <script type="module">
-    import { createClient } from
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  button.disabled = true;
+  message.style.color = "#0756a5";
+  message.textContent = "Please wait...";
 
-    // Apni Supabase details yahan dalein
-    const SUPABASE_URL = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmZ2pvcGl2eXNzdXJ3bmF1aGJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTY5MDcsImV4cCI6MjExMjIzMjkwN30.yB-1vGxyiEStv5XUoQELLPzftqBFx-4J3WfMD__rgco";
-    const SUPABASE_KEY = "sb_publishable_jdPcGa5os_Sgxy-GIyl8vg_OVuhOJZL";
+  const role = document.getElementById("role").value;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-    const supabase = createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
-
-    const loginForm = document.getElementById("loginForm");
-    const message = document.getElementById("message");
-    const loginButton = document.getElementById("loginButton");
-
-    loginForm.addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      message.style.color = "#0756a5";
-      message.textContent = "Please wait...";
-
-      loginButton.disabled = true;
-
-      const role = document.getElementById("role").value;
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      try {
-        // Supabase authentication
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
-
-        if (error) {
-          throw error;
-        }
-
-        // Profile se role aur active status check
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("role, is_active")
-          .eq("id", data.user.id)
-          .single();
-
-        if (profileError) {
-          await supabase.auth.signOut();
-          throw new Error("Profile nahi mila. School Admin se sampark karein.");
-        }
-
-        if (!profile.is_active) {
-          await supabase.auth.signOut();
-          throw new Error("Aapka account inactive hai.");
-        }
-
-        if (profile.role !== role) {
-          await supabase.auth.signOut();
-          throw new Error("Aapne galat portal select kiya hai.");
-        }
-
-        message.style.color = "green";
-        message.textContent = "Login successful!";
-
-        // Role ke hisab se dashboard
-        const dashboards = {
-          student: "student-dashboard.html",
-          parent: "parent-dashboard.html",
-          teacher: "teacher-dashboard.html",
-          admin: "admin-dashboard.html"
-        };
-
-        window.location.href = dashboards[profile.role];
-
-      } catch (error) {
-        message.style.color = "#b42318";
-        message.textContent = error.message || "Login nahi ho paya.";
-      } finally {
-        loginButton.disabled = false;
-      }
+  try {
+    const {data, error} = await supabase.auth.signInWithPassword({
+      email, password
     });
-  </script>
+    if (error) throw error;
 
+    const {data: profile, error: profileError} = await supabase
+      .from("profiles")
+      .select("role,is_active")
+      .eq("id", data.user.id)
+      .single();
+
+    if (profileError) {
+      await supabase.auth.signOut();
+      throw new Error("Profile nahi mila. Admin se sampark karein.");
+    }
+
+    if (!profile.is_active) {
+      await supabase.auth.signOut();
+      throw new Error("Account inactive hai.");
+    }
+
+    if (profile.role !== role) {
+      await supabase.auth.signOut();
+      throw new Error("Galat portal select kiya hai.");
+    }
+
+    const pages = {
+      student:"student-dashboard.html",
+      parent:"parent-dashboard.html",
+      teacher:"teacher-dashboard.html",
+      admin:"admin-dashboard.html"
+    };
+
+    message.textContent = "Login successful!";
+    message.style.color = "green";
+    window.location.href = pages[profile.role];
+
+  } catch(error) {
+    message.style.color = "#b42318";
+    message.textContent = error.message || "Login failed.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
 </body>
 </html>
