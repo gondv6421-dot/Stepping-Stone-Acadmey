@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stepping Stone Academy</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f2f6ff;
+      color: #17345f;
+    }
+
+    header {
+      background: #174a91;
+      color: white;
+      padding: 25px 15px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 25px;
+    }
+
+    header p {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .welcome {
+      text-align: center;
+      padding: 30px 15px 20px;
+    }
+
+    .welcome h2 {
+      font-size: 23px;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: #536985;
+    }
+
+    .portals {
+      max-width: 600px;
+      margin: auto;
+      padding: 15px;
+    }
+
+    .portal {
+      background: white;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px #17345f15;
+      text-align: center;
+    }
+
+    .portal h3 {
+      margin-bottom: 12px;
+    }
+
+    .portal button {
+      background: #1761b1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 25px;
+      font-size: 16px;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .portal button:active {
+      background: #0d3972;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px;
+      color: #64748b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Stepping Stone Academy</h1>
+    <p>Learn Today, Lead Tomorrow</p>
+  </header>
+
+  <section class="welcome">
+    <h2>Welcome to Our School</h2>
+    <p>Please select your portal</p>
+  </section>
+
+  <main class="portals">
+
+    <div class="portal">
+      <h3>🎓 Student Portal</h3>
+      <button onclick="location.href='login.html'">
+        Student Login
+      </button>
+    </div>
+
+    <div class="portal">
+      <h3>👨‍👩‍👧 Parent Portal</h3>
+      <button onclick="location.href='login.html'">
+        Parent Login
+      </button>
+    </div>
+
+    <div class="portal">
+      <h3>👩‍🏫 Teacher Portal</h3>
+      <button onclick="location.href='login.html'">
+        Teacher Login
+      </button>
+    </div>
+
+    <div class="portal">
+      <h3>🏫 School Admin Portal</h3>
+      <button onclick="location.href='login.html'">
+        Admin Login
+      </button>
+    </div>
+
+  </main>
+
+  <footer>
+    © 2026 Stepping Stone Academy
+  </footer>
+
+</body>
+</html>
