@@ -1,1 +1,76 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Dashboard - Stepping Stone Academy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef5ff;color:#18334f}
+header{background:#0756a5;color:white;padding:20px;text-align:center}main{max-width:900px;margin:24px auto;padding:0 16px 30px}
+.welcome,.panel,.stat{background:white;border-radius:14px;box-shadow:0 5px 20px #0001}.welcome{padding:22px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat{padding:17px;text-align:center}
+.stat span{display:block;color:#64748b;font-size:14px}.stat strong{display:block;font-size:28px;margin-top:8px;color:#0756a5}
+.panel{padding:20px;overflow:hidden}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:400px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5eaf1}th{background:#f3f7fc}
+#message{line-height:1.5;color:#0756a5}.empty{color:#64748b;text-align:center;padding:20px}
+.status{font-weight:bold}.P{color:#16803c}.A{color:#c62828}.L{color:#b7791f}
+.actions{display:flex;justify-content:flex-end}button{border:0;border-radius:8px;padding:12px 18px;background:#0756a5;color:white;font-size:15px}
+@media(max-width:520px){.stats{gap:8px}.stat{padding:13px 6px}.stat strong{font-size:24px}.stat span{font-size:12px}}
+</style></head>
+<body>
+<header><h2>Stepping Stone Academy</h2><div>Student Dashboard</div></header>
+<main>
+<section class="welcome"><h2 id="studentName">Welcome, Student!</h2><p id="studentInfo">Loading student information...</p><p id="message" role="status">Checking your account...</p></section>
+<section class="stats">
+<div class="stat"><span>Present</span><strong id="presentCount">—</strong></div>
+<div class="stat"><span>Absent</span><strong id="absentCount">—</strong></div>
+<div class="stat"><span>Leave</span><strong id="leaveCount">—</strong></div>
+</section>
+<section class="panel"><h3>My Attendance</h3><div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Status</th></tr></thead>
+<tbody id="attendanceRows"><tr><td colspan="2" class="empty">Loading attendance...</td></tr></tbody>
+</table></div><p class="empty" id="attendanceNote">Attendance records will appear here.</p></section>
+<div class="actions"><button id="logoutButton" type="button" hidden>Logout</button></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://hfgjopivyssurwnauhbh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jdPcGa5os_Sgxy-GIyl8vg_OVuhOJZL";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const message = document.getElementById("message");
+const logoutButton = document.getElementById("logoutButton");
+function formatDate(value){if(!value)return "—";const p=value.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:value;}
+
+async function loadStudentDashboard(){
+ try{
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  const session=sessionData.session;
+  if(!session){window.location.href="login.html";return;}
+  const {data:profile,error:profileError}=await client.from("profiles").select("full_name,role,is_active").eq("id",session.user.id).single();
+  if(profileError)throw profileError;
+  if(!profile.is_active||profile.role!=="student"){await client.auth.signOut();window.location.href="login.html";return;}
+  document.getElementById("studentName").textContent="Welcome, "+(profile.full_name||"Student")+"!";
+  const {data:student,error:studentError}=await client.from("students").select("id,admission_no").eq("profile_id",session.user.id).single();
+  if(studentError)throw new Error("Student record nahi mila. School Admin se sampark karein.");
+  document.getElementById("studentInfo").textContent="Admission No: "+(student.admission_no||"Not assigned");
+  const {data:records,error:attendanceError}=await client.from("attendance").select("attendance_date,status").eq("student_id",student.id).order("attendance_date",{ascending:false});
+  if(attendanceError)throw attendanceError;
+  const rows=records||[];
+  document.getElementById("presentCount").textContent=rows.filter(x=>x.status==="P").length;
+  document.getElementById("absentCount").textContent=rows.filter(x=>x.status==="A").length;
+  document.getElementById("leaveCount").textContent=rows.filter(x=>x.status==="L").length;
+  const tbody=document.getElementById("attendanceRows");tbody.innerHTML="";
+  if(rows.length===0){
+   tbody.innerHTML='<tr><td colspan="2" class="empty">No attendance records found.</td></tr>';
+   document.getElementById("attendanceNote").textContent="School attendance mark karega to records yahan dikhne lagenge.";
+  }else{
+   document.getElementById("attendanceNote").textContent="Showing "+rows.length+" records, newest first.";
+   rows.forEach(item=>{const tr=document.createElement("tr"),d=document.createElement("td"),s=document.createElement("td");d.textContent=formatDate(item.attendance_date);s.textContent=item.status==="P"?"Present":item.status==="A"?"Absent":item.status==="L"?"Leave":item.status;s.className="status "+item.status;tr.append(d,s);tbody.appendChild(tr);});
+  }
+  message.style.color="#16803c";message.textContent="Your attendance is up to date.";logoutButton.hidden=false;
+ }catch(error){message.style.color="#b42318";message.textContent=error.message||"Dashboard load nahi ho paya.";}
+}
+logoutButton.addEventListener("click",async()=>{logoutButton.disabled=true;const {error}=await client.auth.signOut();if(error){message.textContent=error.message;logoutButton.disabled=false;return;}window.location.href="login.html";});
+loadStudentDashboard();
+</script></body></html>
