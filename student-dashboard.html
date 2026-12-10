@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Dashboard - Stepping Stone Academy</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #eef5ff; color: #18334f; }
+header { background: #0756a5; color: white; padding: 22px; text-align: center; }
+main { max-width: 650px; margin: 30px auto; padding: 20px; }
+.card { background: white; padding: 24px; border-radius: 14px; box-shadow: 0 5px 20px rgba(0,0,0,.08); }
+button { background: #0756a5; color: white; border: 0; padding: 12px 22px; border-radius: 8px; font-size: 16px; margin-top: 20px; cursor: pointer; }
+#message { color: #0756a5; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h2>Stepping Stone Academy</h2>
+  <p>Student Dashboard</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Welcome, Student!</h2>
+    <p id="message">Checking your account...</p>
+    <button id="logoutButton" hidden>Logout</button>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://hfgjopivyssurwnauhbh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jdPcGa5os_Sgxy-GIyl8vg_OVuhOJZL";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function checkStudent() {
+  const message = document.getElementById("message");
+  const logout = document.getElementById("logoutButton");
+  try {
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    const session = sessionData.session;
+    if (!session) {
+      window.location.href = "login.html";
+      return;
+    }
+    const { data: profile, error } = await client
+      .from("profiles")
+      .select("full_name, role, is_active")
+      .eq("id", session.user.id)
+      .single();
+    if (error) throw error;
+    if (!profile.is_active || profile.role !== "student") {
+      await client.auth.signOut();
+      window.location.href = "login.html";
+      return;
+    }
+    message.textContent = "Welcome " + profile.full_name + "! Your login is successful.";
+    logout.hidden = false;
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  }
+}
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await client.auth.signOut();
+  window.location.href = "login.html";
+});
+checkStudent();
+</script>
+</body>
+</html>
