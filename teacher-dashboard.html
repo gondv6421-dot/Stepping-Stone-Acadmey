@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Dashboard - Stepping Stone Academy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef5ff;color:#18334f}
+header{background:#0756a5;color:#fff;padding:20px 16px;text-align:center}header h1{font-size:23px;margin:0 0 7px}header p{margin:0}
+main{max-width:900px;margin:22px auto;padding:0 14px 32px}.card{background:#fff;border-radius:15px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #0001}
+h2{margin:0 0 14px;font-size:21px}label{display:block;font-weight:600;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}select,input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:#fff;color:#18334f}
+button{border:0;border-radius:8px;padding:12px 17px;background:#0756a5;color:#fff;font-size:15px;font-weight:600;cursor:pointer}button.secondary{background:#64748b}button:disabled{opacity:.55;cursor:not-allowed}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}#message{line-height:1.5;white-space:pre-wrap;color:#0756a5}.note{font-size:13px;color:#64748b;line-height:1.5}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #e5eaf1}th{background:#f3f7fc}.tablewrap{overflow-x:auto}.status-select{min-width:115px;padding:9px}
+.student-count{color:#64748b;margin:0 0 12px}@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:16px}header h1{font-size:20px}th,td{font-size:14px}}
+</style></head><body>
+<header><h1>Stepping Stone Academy</h1><p>Teacher Dashboard · Attendance</p></header>
+<main>
+<section class="card"><h2 id="welcome">Welcome, Teacher</h2><p id="message" role="status">Checking your account...</p>
+<div class="grid"><div><label for="sectionSelect">Assigned Class / Section</label><select id="sectionSelect" disabled><option value="">Loading assigned sections...</option></select></div>
+<div><label for="attendanceDate">Attendance Date</label><input id="attendanceDate" type="date" disabled></div></div>
+<div class="toolbar"><button id="loadButton" type="button" disabled>Load Students</button><button id="logoutButton" type="button" class="secondary" hidden>Logout</button></div></section>
+<section class="card"><h2>Mark Student Attendance</h2><p class="student-count" id="studentCount">Choose an assigned section and date, then load students.</p>
+<div class="tablewrap"><table><thead><tr><th>Admission No.</th><th>Student Name</th><th>Attendance</th></tr></thead><tbody id="studentRows"><tr><td colspan="3" class="note">No students loaded.</td></tr></tbody></table></div>
+<div class="toolbar"><button id="presentAll" type="button" class="secondary" disabled>Mark All Present</button><button id="saveButton" type="button" disabled>Save Attendance</button></div>
+<p class="note">P = Present, A = Absent, L = Leave. Only sections assigned to your teacher account should appear.</p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* Copy the same Supabase Project URL and Publishable Key used in your working login.html.
+   Never put a service_role key or Secret key in this file. */
+const SUPABASE_URL = "https://hfgjopivyssurwnauhbh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jdPcGa5os_Sgxy-GIyl8vg_OVuhOJZL";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser=null,teacherRecord=null,loadedStudents=[];
+const el=id=>document.getElementById(id);
+function showMessage(message,isError=false){el("message").textContent=message;el("message").style.color=isError?"#b42318":"#0756a5";}
+function localDate(){const d=new Date(),offset=d.getTimezoneOffset();return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function init(){
+ try{
+  const {data:{session},error:se}=await client.auth.getSession();if(se)throw se;if(!session){location.href="login.html";return;}currentUser=session.user;
+  const {data:p,error:pe}=await client.from("profiles").select("full_name,role,is_active").eq("id",currentUser.id).single();if(pe)throw pe;
+  if(p.role!=="teacher"||!p.is_active){await client.auth.signOut();location.href="login.html";return;}
+  el("welcome").textContent="Welcome, "+p.full_name;el("logoutButton").hidden=false;
+  const {data:t,error:te}=await client.from("teachers").select("id,full_name,is_active").eq("profile_id",currentUser.id).single();if(te)throw te;if(!t.is_active)throw new Error("Teacher account is inactive.");teacherRecord=t;
+  const {data:a,error:ae}=await client.from("teacher_assignments").select("section_id, sections(id,section_name,classes(class_name))").eq("teacher_id",t.id);if(ae)throw ae;
+  const sel=el("sectionSelect");sel.innerHTML='<option value="">Select class / section</option>';
+  (a||[]).forEach(x=>{if(!x.sections)return;const o=document.createElement("option");o.value=x.section_id;o.textContent=(x.sections.classes?.class_name||"Class")+" - "+x.sections.section_name;sel.appendChild(o);});
+  if(sel.options.length===1)throw new Error("No assigned section found. Ask School Admin to assign a class/section to your teacher account.");
+  sel.disabled=false;el("attendanceDate").value=localDate();el("attendanceDate").disabled=false;el("loadButton").disabled=false;showMessage("Login successful. Select your assigned section and date.");
+ }catch(e){showMessage("Error: "+e.message,true);}
+}
+async function loadStudents(){
+ const sectionId=el("sectionSelect").value,date=el("attendanceDate").value;if(!sectionId||!date){showMessage("Please select a section and attendance date.",true);return;}
+ el("loadButton").disabled=true;showMessage("Loading students...");
+ try{
+  const {data:s,error:se}=await client.from("students").select("id,admission_no,full_name").eq("section_id",sectionId).eq("is_active",true).order("full_name");if(se)throw se;
+  let records=[];
+  if(s?.length){const {data:r,error:re}=await client.from("attendance").select("student_id,status").eq("attendance_date",date).in("student_id",s.map(x=>x.id));if(re)throw re;records=r||[];}
+  const old={};records.forEach(r=>old[r.student_id]=r.status);loadedStudents=(s||[]).map(x=>({...x,status:old[x.id]||"P"}));renderStudents();showMessage("Students loaded. Mark attendance and tap Save Attendance.");
+ }catch(e){showMessage("Could not load students: "+e.message,true);}finally{el("loadButton").disabled=false;}
+}
+function renderStudents(){
+ const body=el("studentRows");if(!loadedStudents.length){body.innerHTML='<tr><td colspan="3" class="note">No active students found in this section.</td></tr>';el("studentCount").textContent="0 students";el("saveButton").disabled=true;el("presentAll").disabled=true;return;}
+ body.innerHTML=loadedStudents.map((s,i)=>`<tr><td>${escapeHtml(s.admission_no)}</td><td>${escapeHtml(s.full_name)}</td><td><select class="status-select" data-index="${i}" aria-label="Attendance for ${escapeHtml(s.full_name)}"><option value="P" ${s.status==="P"?"selected":""}>Present</option><option value="A" ${s.status==="A"?"selected":""}>Absent</option><option value="L" ${s.status==="L"?"selected":""}>Leave</option></select></td></tr>`).join("");
+ body.querySelectorAll("select").forEach(q=>q.addEventListener("change",()=>loadedStudents[Number(q.dataset.index)].status=q.value));
+ el("studentCount").textContent=loadedStudents.length+" students loaded";el("saveButton").disabled=false;el("presentAll").disabled=false;
+}
+async function saveAttendance(){
+ if(!loadedStudents.length)return;const date=el("attendanceDate").value;if(!date){showMessage("Select attendance date first.",true);return;}if(date>localDate()){showMessage("Future date ke liye attendance mark nahi kar sakte.",true);return;}
+ el("saveButton").disabled=true;showMessage("Saving attendance...");
+ try{const rows=loadedStudents.map(s=>({student_id:s.id,attendance_date:date,status:s.status,marked_by:currentUser.id}));
+  const {error}=await client.from("attendance").upsert(rows,{onConflict:"student_id,attendance_date"});if(error)throw error;showMessage("Attendance saved successfully for "+rows.length+" students.");
+ }catch(e){showMessage("Attendance save nahi hui: "+e.message,true);}finally{el("saveButton").disabled=false;}
+}
+el("loadButton").addEventListener("click",loadStudents);el("saveButton").addEventListener("click",saveAttendance);
+el("presentAll").addEventListener("click",()=>{loadedStudents.forEach(s=>s.status="P");renderStudents();});
+el("sectionSelect").addEventListener("change",()=>{loadedStudents=[];renderStudents();});el("attendanceDate").addEventListener("change",()=>{loadedStudents=[];renderStudents();});
+el("logoutButton").addEventListener("click",async()=>{await client.auth.signOut();location.href="login.html";});init();
+</script></body></html>
