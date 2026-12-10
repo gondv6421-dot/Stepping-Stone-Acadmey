@@ -15,13 +15,13 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 <header><h1>Stepping Stone Academy</h1><p>Teacher Dashboard · Attendance</p></header>
 <main>
 <section class="card"><h2 id="welcome">Welcome, Teacher</h2><p id="message" role="status">Checking your account...</p>
-<div class="grid"><div><label for="sectionSelect">Assigned Class / Section</label><select id="sectionSelect" disabled><option value="">Loading assigned sections...</option></select></div>
+<div class="grid"><div><label for="sectionSelect">Your Class / Section (Class Teacher)</label><select id="sectionSelect" disabled><option value="">Loading your class...</option></select></div>
 <div><label for="attendanceDate">Attendance Date</label><input id="attendanceDate" type="date" disabled></div></div>
 <div class="toolbar"><button id="loadButton" type="button" disabled>Load Students</button><button id="logoutButton" type="button" class="secondary" hidden>Logout</button></div></section>
-<section class="card"><h2>Mark Student Attendance</h2><p class="student-count" id="studentCount">Choose an assigned section and date, then load students.</p>
+<section class="card"><h2>Mark Student Attendance</h2><p class="student-count" id="studentCount">Apni assigned class ki date select karke students load karein.</p>
 <div class="tablewrap"><table><thead><tr><th>Admission No.</th><th>Student Name</th><th>Attendance</th></tr></thead><tbody id="studentRows"><tr><td colspan="3" class="note">No students loaded.</td></tr></tbody></table></div>
 <div class="toolbar"><button id="presentAll" type="button" class="secondary" disabled>Mark All Present</button><button id="saveButton" type="button" disabled>Save Attendance</button></div>
-<p class="note">P = Present, A = Absent, L = Leave. Only sections assigned to your teacher account should appear.</p></section>
+<p class="note">P = Present, A = Absent, L = Leave. Sirf aapke naam assign ki gayi Class Teacher section ki attendance yahan manage hogi.</p></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
@@ -42,11 +42,11 @@ async function init(){
   if(p.role!=="teacher"||!p.is_active){await client.auth.signOut();location.href="login.html";return;}
   el("welcome").textContent="Welcome, "+p.full_name;el("logoutButton").hidden=false;
   const {data:t,error:te}=await client.from("teachers").select("id,full_name,is_active").eq("profile_id",currentUser.id).single();if(te)throw te;if(!t.is_active)throw new Error("Teacher account is inactive.");teacherRecord=t;
-  const {data:a,error:ae}=await client.from("teacher_assignments").select("section_id, sections(id,section_name,classes(class_name))").eq("teacher_id",t.id);if(ae)throw ae;
-  const sel=el("sectionSelect");sel.innerHTML='<option value="">Select class / section</option>';
-  (a||[]).forEach(x=>{if(!x.sections)return;const o=document.createElement("option");o.value=x.section_id;o.textContent=(x.sections.classes?.class_name||"Class")+" - "+x.sections.section_name;sel.appendChild(o);});
-  if(sel.options.length===1)throw new Error("No assigned section found. Ask School Admin to assign a class/section to your teacher account.");
-  sel.disabled=false;el("attendanceDate").value=localDate();el("attendanceDate").disabled=false;el("loadButton").disabled=false;showMessage("Login successful. Select your assigned section and date.");
+  const {data:section,error:sectionError}=await client.from("sections").select("id,section_name,classes(class_name)").eq("class_teacher_id",t.id).maybeSingle();if(sectionError)throw sectionError;
+  const sel=el("sectionSelect");sel.innerHTML="";
+  if(!section)throw new Error("Aapko abhi kisi section ka Class Teacher assign nahi kiya gaya hai. School Admin se assignment karwayein.");
+  const option=document.createElement("option");option.value=section.id;option.textContent=(section.classes?.class_name||"Class")+" - "+section.section_name;sel.appendChild(option);sel.value=section.id;sel.disabled=true;
+  el("attendanceDate").value=localDate();el("attendanceDate").disabled=false;el("loadButton").disabled=false;showMessage("Login successful. Aap sirf apni assigned Class / Section ki attendance manage kar sakte hain.");
  }catch(e){showMessage("Error: "+e.message,true);}
 }
 async function loadStudents(){
