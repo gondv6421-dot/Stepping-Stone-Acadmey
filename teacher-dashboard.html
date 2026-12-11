@@ -18,7 +18,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 <div class="grid"><div><label for="sectionSelect">Your Class / Section (Class Teacher)</label><select id="sectionSelect" disabled><option value="">Loading your class...</option></select></div>
 <div><label for="attendanceDate">Attendance Date</label><input id="attendanceDate" type="date" disabled></div></div>
 <div class="toolbar"><button id="loadButton" type="button" disabled>Load Students</button><button id="logoutButton" type="button" class="secondary" hidden>Logout</button></div></section>
-<section class="card"><h2>Mark Student Attendance</h2><p class="student-count" id="studentCount">Apni assigned class ki date select karke students load karein.</p>
+<section class="card"><h2>Mark Student Attendance</h2><p class="student-count" id="studentCount">Select a date for your assigned class and load the students.</p>
 <div class="tablewrap"><table><thead><tr><th>Admission No.</th><th>Student Name</th><th>Attendance</th></tr></thead><tbody id="studentRows"><tr><td colspan="3" class="note">No students loaded.</td></tr></tbody></table></div>
 <div class="toolbar"><button id="presentAll" type="button" class="secondary" disabled>Mark All Present</button><button id="saveButton" type="button" disabled>Save Attendance</button></div>
 <p class="note">P = Present, A = Absent, L = Leave. Sirf aapke naam assign ki gayi Class Teacher section ki attendance yahan manage hogi.</p></section>
@@ -27,8 +27,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 <script>
 /* Copy the same Supabase Project URL and Publishable Key used in your working login.html.
    Never put a service_role key or Secret key in this file. */
-const SUPABASE_URL = "https://hfgjopivyssurwnauhbh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_jdPcGa5os_Sgxy-GIyl8vg_OVuhOJZL";
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser=null,teacherRecord=null,loadedStudents=[];
 const el=id=>document.getElementById(id);
