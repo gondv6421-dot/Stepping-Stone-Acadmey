@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard | Stepping Stone Academy</title>
+<style>
+:root{--blue:#0756a5;--blue2:#0b65bd;--ink:#18334f;--muted:#64748b;--bg:#eef5ff;--line:#dbe5f1;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:var(--blue);color:#fff;padding:19px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:#dbeafe;font-size:13px}
+button{border:0;border-radius:8px;padding:12px 15px;background:var(--blue);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#64748b}.light{background:#e8f1fc;color:#16447a}
+main{max-width:1050px;margin:22px auto;padding:0 14px 36px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 5px 18px #0000000b}
+h2{font-size:20px;margin:0 0 12px}h3{font-size:17px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+#message{padding:10px 12px;border-radius:8px;background:#f3f7fc;color:var(--blue);line-height:1.45;white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:#fff;border-radius:12px;padding:15px;box-shadow:0 4px 14px #00000008}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:27px;color:var(--blue);margin-top:7px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--ink);font-size:15px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}
+th{background:#f3f7fc}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f6ed;color:#17663b;font-size:11px;font-weight:700}
+.pill.off{background:#fff1f0;color:#a12c24}
+.notice{font-size:12px;color:#8a4b08;background:#fff8eb;border:1px solid #f3dfb7;border-radius:9px;padding:11px;margin-top:12px;line-height:1.5}
+[hidden]{display:none!important}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}header h1{font-size:19px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Stepping Stone Academy</h1><p>School Administration · Admin Dashboard</p></div>
+ <button class="light" id="logoutButton" type="button" hidden>Logout</button>
+</header>
+<main>
+ <section class="card">
+  <h2 id="welcome">Welcome, Admin</h2>
+  <p id="message" role="status">Checking your admin account...</p>
+ </section>
+
+ <section class="stats">
+  <div class="stat"><span>STUDENTS</span><strong id="studentCount">—</strong></div>
+  <div class="stat"><span>TEACHERS</span><strong id="teacherCount">—</strong></div>
+  <div class="stat"><span>CLASSES</span><strong id="classCount">—</strong></div>
+  <div class="stat"><span>SECTIONS</span><strong id="sectionCount">—</strong></div>
+ </section>
+
+ <section class="card">
+  <h2>Student Management</h2>
+  <p class="muted">Add and manage student school records. Student login accounts are created separately and can be linked later.</p>
+  <div class="grid">
+   <div><label for="newStudentAdmission">Admission Number *</label><input id="newStudentAdmission" maxlength="50" placeholder="Example: SSA-2026-001"></div>
+   <div><label for="newStudentName">Student Full Name *</label><input id="newStudentName" maxlength="120" placeholder="Student name"></div>
+   <div><label for="newStudentDate">Admission Date</label><input id="newStudentDate" type="date"></div>
+   <div><label for="newStudentSection">Class / Section *</label><select id="newStudentSection"><option value="">Loading sections...</option></select></div>
+  </div>
+  <div class="actions"><button id="addStudentButton" type="button">Add Student</button></div>
+  <p class="muted" id="addStudentHint">Admission Number, Student Name and Class / Section are required.</p>
+  <div class="tablewrap">
+   <table><thead><tr><th>Admission No.</th><th>Student Name</th><th>Class / Section</th><th>Status</th></tr></thead>
+   <tbody id="studentRows"><tr><td colspan="4">Loading students...</td></tr></tbody></table>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Edit Student</h2>
+  <label for="editStudentSelect">Select Student</label>
+  <select id="editStudentSelect"><option value="">Select student</option></select>
+  <div class="grid">
+   <div><label for="editStudentAdmission">Admission Number *</label><input id="editStudentAdmission" maxlength="50"></div>
+   <div><label for="editStudentName">Student Full Name *</label><input id="editStudentName" maxlength="120"></div>
+   <div><label for="editStudentDate">Admission Date</label><input id="editStudentDate" type="date"></div>
+   <div><label for="editStudentSection">Class / Section *</label><select id="editStudentSection"><option value="">Select section</option></select></div>
+   <div><label for="editStudentActive">Status</label><select id="editStudentActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+  </div>
+  <div class="actions"><button id="saveStudentEditButton" type="button" disabled>Save Student Changes</button></div>
+  <p class="muted" id="editStudentHint">Choose a student to edit their details.</p>
+ </section>
+
+ <section class="card">
+  <h2>Teacher Management</h2>
+  <p class="muted">Existing teacher records and their Class Teacher assignment.</p>
+  <div class="tablewrap">
+   <table><thead><tr><th>Staff Code</th><th>Teacher Name</th><th>Mobile</th><th>Status</th><th>Assigned Class</th><th>Action</th></tr></thead>
+   <tbody id="teacherRows"><tr><td colspan="6">Loading teachers...</td></tr></tbody></table>
+  </div>
+  <div class="notice">Teacher login accounts must first be created securely in Supabase Authentication. This page manages existing teacher records and class assignments; it does not create passwords or Auth accounts.</div>
+ </section>
+
+ <section class="card">
+  <h2>Add Teacher</h2>
+  <p class="muted">Create a teacher's school record. Login credentials are created separately in Supabase Authentication.</p>
+  <div class="grid">
+   <div><label for="newTeacherName">Teacher Full Name *</label><input id="newTeacherName" maxlength="120" placeholder="Teacher name"></div>
+   <div><label for="newTeacherCode">Staff Code *</label><input id="newTeacherCode" maxlength="40" placeholder="Example: TCH-001"></div>
+   <div><label for="newTeacherMobile">Mobile Number</label><input id="newTeacherMobile" type="tel" maxlength="20" placeholder="Mobile number"></div>
+   <div><label for="newTeacherEmail">Email</label><input id="newTeacherEmail" type="email" maxlength="254" placeholder="name@example.com"></div>
+   <div><label for="newTeacherJoining">Joining Date</label><input id="newTeacherJoining" type="date"></div>
+  </div>
+  <div class="actions"><button id="addTeacherButton" type="button">Add Teacher</button></div>
+  <p class="muted" id="addTeacherHint">Fields marked * are required.</p>
+ </section>
+
+ <section class="card">
+  <h2>Edit Teacher</h2>
+  <label for="editTeacherSelect">Select Teacher</label>
+  <select id="editTeacherSelect"><option value="">Select teacher</option></select>
+  <div class="grid">
+   <div><label for="editTeacherName">Teacher Full Name *</label><input id="editTeacherName" maxlength="120" placeholder="Teacher name"></div>
+   <div><label for="editTeacherCode">Staff Code *</label><input id="editTeacherCode" maxlength="40" placeholder="Staff code"></div>
+   <div><label for="editTeacherMobile">Mobile Number</label><input id="editTeacherMobile" type="tel" maxlength="20" placeholder="Mobile number"></div>
+   <div><label for="editTeacherEmail">Email</label><input id="editTeacherEmail" type="email" maxlength="254" placeholder="name@example.com"></div>
+   <div><label for="editTeacherJoining">Joining Date</label><input id="editTeacherJoining" type="date"></div>
+   <div><label for="editTeacherActive">Status</label><select id="editTeacherActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+  </div>
+  <div class="actions"><button id="saveTeacherEditButton" type="button" disabled>Save Teacher Changes</button></div>
+  <p class="muted" id="editTeacherHint">Choose a teacher to edit their details.</p>
+ </section>
+
+ <section class="card">
+  <h2>Assign Class Teacher</h2>
+  <p class="muted">A teacher can be assigned as Class Teacher to only one section.</p>
+  <div class="grid">
+   <div><label for="teacherSelect">Teacher</label><select id="teacherSelect"><option value="">Loading teachers...</option></select></div>
+   <div><label for="sectionSelect">Class / Section</label><select id="sectionSelect"><option value="">Loading sections...</option></select></div>
+  </div>
+  <div class="actions">
+   <button id="assignButton" type="button" disabled>Save Assignment</button>
+   <button id="unassignButton" class="secondary" type="button" disabled>Remove Assignment</button>
+  </div>
+  <p class="muted" id="assignmentHint">Select a teacher and section.</p>
+ </section>
+
+ <section class="card">
+  <h2>Create Class</h2>
+  <label for="className">Class Name</label>
+  <input id="className" maxlength="60" placeholder="Example: Class 9">
+  <div class="actions"><button id="addClassButton" type="button">Add Class</button></div>
+ </section>
+
+ <section class="card">
+  <h2>Create Section</h2>
+  <div class="grid">
+   <div><label for="newSectionClass">Select Class</label><select id="newSectionClass"><option value="">Loading classes...</option></select></div>
+   <div><label for="newSectionName">Section Name</label><input id="newSectionName" maxlength="30" placeholder="Example: A"></div>
+  </div>
+  <div class="actions"><button id="addSectionButton" type="button">Add Section</button></div>
+ </section>
+ <section class="card">
+  <h2>Remove Section</h2>
+  <p class="muted">A section can be deleted only when no students or Class Teacher are assigned to it.</p>
+  <label for="deleteSectionSelect">Select Section</label>
+  <select id="deleteSectionSelect"><option value="">Select class / section</option></select>
+  <div class="actions"><button id="deleteSectionButton" class="secondary" type="button">Delete Section</button></div>
+ </section>
+
+ <p class="muted">This dashboard uses your signed-in Supabase Admin session and the database's existing Row Level Security policies. Use fictional test records until access rules and backups have been fully reviewed.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* Copy the same Supabase Project URL and Publishable Key from your working login.html.
+   Never use a service_role key or Supabase Secret key in browser code. */
+const SUPABASE_URL = "https://hfgjopivyssurwnauhbh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jdPcGa5os_Sgxy-GIyl8vg_OVuhOJZL";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const el = id => document.getElementById(id);
+let teachersCache = [], sectionsCache = [], classesCache = [], studentsCache = [];
+
+function message(text, bad=false){
+  el("message").textContent = text;
+  el("message").style.color = bad ? "#b42318" : "#0756a5";
+}
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+async function countRows(table, target){
+  const {count,error}=await client.from(table).select("id",{count:"exact",head:true});
+  if(error) throw error;
+  el(target).textContent = count ?? 0;
+}
+async function loadAll(){
+  message("Loading school records...");
+  const [teachersResult,sectionsResult,classesResult,studentsResult] = await Promise.all([
+    client.from("teachers").select("id,staff_code,full_name,mobile,email,joining_date,is_active"),
+    client.from("sections").select("id,class_id,section_name,class_teacher_id"),
+    client.from("classes").select("id,class_name").order("class_name"),
+    client.from("students").select("id,admission_no,full_name,section_id,admission_date,is_active").order("admission_no")
+  ]);
+  if(teachersResult.error) throw teachersResult.error;
+  if(sectionsResult.error) throw sectionsResult.error;
+  if(classesResult.error) throw classesResult.error;
+  if(studentsResult.error) throw studentsResult.error;
+  teachersCache=teachersResult.data||[];
+  sectionsCache=sectionsResult.data||[];
+  classesCache=classesResult.data||[];
+  studentsCache=studentsResult.data||[];
+
+  const classById=Object.fromEntries(classesCache.map(c=>[c.id,c.class_name]));
+  const teacherById=Object.fromEntries(teachersCache.map(t=>[t.id,t.full_name]));
+  el("teacherRows").innerHTML = teachersCache.length ? teachersCache.map(t=>{
+    const assigned=sectionsCache.find(s=>s.class_teacher_id===t.id);
+    const assignment=assigned ? `${classById[assigned.class_id]||"Class"} - ${assigned.section_name}` : "Not assigned";
+    return `<tr><td>${safe(t.staff_code||"—")}</td><td>${safe(t.full_name)}</td><td>${safe(t.mobile||"—")}</td><td><span class="pill ${t.is_active?"":"off"}">${t.is_active?"Active":"Inactive"}</span></td><td>${safe(assignment)}</td><td><button type="button" class="secondary" data-delete-teacher="${safe(t.id)}" ${t.is_active?"":"disabled"}>Delete</button></td></tr>`;
+  }).join("") : '<tr><td colspan="6">No teacher records found.</td></tr>';
+
+  el("teacherSelect").innerHTML='<option value="">Select teacher</option>'+teachersCache.filter(t=>t.is_active).map(t=>`<option value="${safe(t.id)}">${safe(t.full_name)} (${safe(t.staff_code||"No code")})</option>`).join("");
+  const previousEditId=el("editTeacherSelect").value;
+  el("editTeacherSelect").innerHTML='<option value="">Select teacher</option>'+teachersCache.map(t=>`<option value="${safe(t.id)}">${safe(t.full_name)} (${safe(t.staff_code||"No code")})</option>`).join("");
+  if(previousEditId && teachersCache.some(t=>t.id===previousEditId)) el("editTeacherSelect").value=previousEditId;
+  el("saveTeacherEditButton").disabled=!el("editTeacherSelect").value;
+  el("sectionSelect").innerHTML='<option value="">Select class / section</option>'+sectionsCache.map(s=>`<option value="${safe(s.id)}">${safe(classById[s.class_id]||"Class")} - ${safe(s.section_name)}${s.class_teacher_id?" · Assigned":""}</option>`).join("");
+  el("deleteSectionSelect").innerHTML='<option value="">Select class / section</option>'+sectionsCache.map(s=>`<option value="${safe(s.id)}">${safe(classById[s.class_id]||"Class")} - ${safe(s.section_name)}</option>`).join("");
+  el("newSectionClass").innerHTML='<option value="">Select class</option>'+classesCache.map(c=>`<option value="${safe(c.id)}">${safe(c.class_name)}</option>`).join("");
+  const sectionLabel=s=>`${classById[s.class_id]||"Class"} - ${s.section_name}`;
+  const sectionOptions='<option value="">Select class / section</option>'+sectionsCache.map(s=>`<option value="${safe(s.id)}">${safe(sectionLabel(s))}</option>`).join("");
+  el("newStudentSection").innerHTML=sectionOptions;
+  const previousStudentSection=el("editStudentSection").value;
+  el("editStudentSection").innerHTML=sectionOptions;
+  if(previousStudentSection && sectionsCache.some(s=>s.id===previousStudentSection)) el("editStudentSection").value=previousStudentSection;
+  el("studentRows").innerHTML=studentsCache.length?studentsCache.map(st=>{
+    const sec=sectionsCache.find(x=>x.id===st.section_id);
+    return `<tr><td>${safe(st.admission_no||"—")}</td><td>${safe(st.full_name)}</td><td>${safe(sec?sectionLabel(sec):"Not assigned")}</td><td><span class="pill ${st.is_active===false?"off":""}">${st.is_active===false?"Inactive":"Active"}</span></td></tr>`;
+  }).join(""):'<tr><td colspan="4">No student records found.</td></tr>';
+  const previousStudentId=el("editStudentSelect").value;
+  el("editStudentSelect").innerHTML='<option value="">Select student</option>'+studentsCache.map(st=>`<option value="${safe(st.id)}">${safe(st.full_name)} (${safe(st.admission_no||"No admission no.")})</option>`).join("");
+  if(previousStudentId && studentsCache.some(st=>st.id===previousStudentId)) el("editStudentSelect").value=previousStudentId;
+  el("saveStudentEditButton").disabled=!el("editStudentSelect").value;
+
+  await Promise.all([
+    countRows("students","studentCount"),
+    countRows("teachers","teacherCount"),
+    countRows("classes","classCount"),
+    countRows("sections","sectionCount")
+  ]);
+  message("Admin dashboard loaded successfully.");
+  el("logoutButton").hidden=false;
+  el("assignButton").disabled=false;
+  el("unassignButton").disabled=false;
+}
+// Safe delete: deactivate the teacher record so attendance/history remains intact.
+el("teacherRows").addEventListener("click",async(event)=>{
+ const button=event.target.closest("[data-delete-teacher]");
+ if(!button) return;
+ const id=button.getAttribute("data-delete-teacher");
+ const teacher=teachersCache.find(t=>t.id===id);
+ if(!teacher) return;
+ const assigned=sectionsCache.find(s=>s.class_teacher_id===id);
+ if(assigned){
+  el("message").textContent="Please remove this teacher's Class Teacher assignment first, then delete the teacher.";
+  el("message").style.color="#b42318";
+  return;
+ }
+ if(!confirm(`Delete ${teacher.full_name} from the active teacher list? Their past records will be preserved; this safely marks the teacher Inactive.`)) return;
+ button.disabled=true;
+ try{
+  const {error}=await client.from("teachers").update({is_active:false}).eq("id",id);
+  if(error) throw error;
+  message("Teacher deleted from the active list (marked Inactive). Historical records are preserved.");
+  await loadAll();
+ }catch(e){message("Could not delete teacher: "+e.message,true);button.disabled=false;}
+});
+
+async function init(){
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(!session){location.href="login.html";return;}
+  const {data:profile,error:profileError}=await client.from("profiles")
+    .select("full_name,role,is_active").eq("id",session.user.id).single();
+  if(profileError) throw profileError;
+  if(profile.role!=="admin"||!profile.is_active){
+    await client.auth.signOut();location.href="login.html";return;
+  }
+  el("welcome").textContent="Welcome, "+(profile.full_name||"Admin");
+  await loadAll();
+ }catch(e){message("Dashboard error: "+(e.message||"Unable to load records."),true);}
+}
+el("addStudentButton").addEventListener("click",async()=>{
+ const admission_no=el("newStudentAdmission").value.trim();
+ const full_name=el("newStudentName").value.trim();
+ const section_id=el("newStudentSection").value;
+ const admission_date=el("newStudentDate").value||null;
+ if(!admission_no||!full_name||!section_id){el("addStudentHint").textContent="Admission Number, Student Name and Class / Section are required.";return;}
+ el("addStudentButton").disabled=true;
+ try{
+  const {error}=await client.from("students").insert({admission_no,full_name,section_id,admission_date,is_active:true});
+  if(error) throw error;
+  ["newStudentAdmission","newStudentName","newStudentDate"].forEach(id=>el(id).value="");
+  el("newStudentSection").value="";
+  el("addStudentHint").textContent="Student record added successfully.";
+  await loadAll();
+ }catch(e){el("addStudentHint").textContent="Could not add student: "+e.message;}
+ finally{el("addStudentButton").disabled=false;}
+});
+el("editStudentSelect").addEventListener("change",()=>{
+ const st=studentsCache.find(x=>x.id===el("editStudentSelect").value);
+ if(!st){["editStudentAdmission","editStudentName","editStudentDate"].forEach(id=>el(id).value="");el("editStudentSection").value="";el("saveStudentEditButton").disabled=true;el("editStudentHint").textConte
