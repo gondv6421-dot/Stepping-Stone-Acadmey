@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard | Stepping Stone Academy</title>
+<style>
+:root{--blue:#0756a5;--blue2:#0b65bd;--ink:#18334f;--muted:#64748b;--bg:#eef5ff;--line:#dbe5f1;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:var(--blue);color:#fff;padding:19px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:#dbeafe;font-size:13px}
+button{border:0;border-radius:8px;padding:12px 15px;background:var(--blue);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#64748b}.light{background:#e8f1fc;color:#16447a}
+main{max-width:1050px;margin:22px auto;padding:0 14px 36px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 5px 18px #0000000b}
+h2{font-size:20px;margin:0 0 12px}h3{font-size:17px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+#message{padding:10px 12px;border-radius:8px;background:#f3f7fc;color:var(--blue);line-height:1.45;white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:#fff;border-radius:12px;padding:15px;box-shadow:0 4px 14px #00000008}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:27px;color:var(--blue);margin-top:7px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--ink);font-size:15px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}
+th{background:#f3f7fc}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f6ed;color:#17663b;font-size:11px;font-weight:700}
+.pill.off{background:#fff1f0;color:#a12c24}
+.notice{font-size:12px;color:#8a4b08;background:#fff8eb;border:1px solid #f3dfb7;border-radius:9px;padding:11px;margin-top:12px;line-height:1.5}
+[hidden]{display:none!important}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}header h1{font-size:19px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Stepping Stone Academy</h1><p>School Administration · Admin Dashboard</p></div>
+ <button class="light" id="logoutButton" type="button" hidden>Logout</button>
+</header>
+<main>
+ <section class="card">
+  <h2 id="welcome">Welcome, Admin</h2>
+  <p id="message" role="status">Checking your admin account...</p>
+ </section>
+
+ <section class="stats">
+  <div class="stat"><span>STUDENTS</span><strong id="studentCount">—</strong></div>
+  <div class="stat"><span>TEACHERS</span><strong id="teacherCount">—</strong></div>
+  <div class="stat"><span>CLASSES</span><strong id="classCount">—</strong></div>
+  <div class="stat"><span>SECTIONS</span><strong id="sectionCount">—</strong></div>
+ </section>
+
+ <section class="card">
+  <h2>Teacher Management</h2>
+  <p class="muted">Existing teacher records and their Class Teacher assignment.</p>
+  <div class="tablewrap">
+   <table><thead><tr><th>Staff Code</th><th>Teacher Name</th><th>Mobile</th><th>Status</th><th>Assigned Class</th></tr></thead>
+   <tbody id="teacherRows"><tr><td colspan="5">Loading teachers...</td></tr></tbody></table>
+  </div>
+  <div class="notice">Teacher login accounts must first be created securely in Supabase Authentication. This page manages existing teacher records and class assignments; it does not create passwords or Auth accounts.</div>
+ </section>
+
+ <section class="card">
+  <h2>Assign Class Teacher</h2>
+  <p class="muted">A teacher can be assigned as Class Teacher to only one section.</p>
+  <div class="grid">
+   <div><label for="teacherSelect">Teacher</label><select id="teacherSelect"><option value="">Loading teachers...</option></select></div>
+   <div><label for="sectionSelect">Class / Section</label><select id="sectionSelect"><option value="">Loading sections...</option></select></div>
+  </div>
+  <div class="actions">
+   <button id="assignButton" type="button" disabled>Save Assignment</button>
+   <button id="unassignButton" class="secondary" type="button" disabled>Remove Assignment</button>
+  </div>
+  <p class="muted" id="assignmentHint">Select a teacher and section.</p>
+ </section>
+
+ <section class="card">
+  <h2>Create Class</h2>
+  <label for="className">Class Name</label>
+  <input id="className" maxlength="60" placeholder="Example: Class 9">
+  <div class="actions"><button id="addClassButton" type="button">Add Class</button></div>
+ </section>
+
+ <section class="card">
+  <h2>Create Section</h2>
+  <div class="grid">
+   <div><label for="newSectionClass">Select Class</label><select id="newSectionClass"><option value="">Loading classes...</option></select></div>
+   <div><label for="newSectionName">Section Name</label><input id="newSectionName" maxlength="30" placeholder="Example: A"></div>
+  </div>
+  <div class="actions"><button id="addSectionButton" type="button">Add Section</button></div>
+ </section>
+ <section class="card">
+  <h2>Remove Section</h2>
+  <p class="muted">A section can be deleted only when no students or Class Teacher are assigned to it.</p>
+  <label for="deleteSectionSelect">Select Section</label>
+  <select id="deleteSectionSelect"><option value="">Select class / section</option></select>
+  <div class="actions"><button id="deleteSectionButton" class="secondary" type="button">Delete Section</button></div>
+ </section>
+
+ <p class="muted">This dashboard uses your signed-in Supabase Admin session and the database's existing Row Level Security policies. Use fictional test records until access rules and backups have been fully reviewed.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* Copy the same Supabase Project URL and Publishable Key from your working login.html.
+   Never use a service_role key or Supabase Secret key in browser code. */
+const SUPABASE_URL = "https://hfgjopivyssurwnauhbh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jdPcGa5os_Sgxy-GIyl8vg_OVuhOJZL";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const el = id => document.getElementById(id);
+let teachersCache = [], sectionsCache = [], classesCache = [];
+
+function message(text, bad=false){
+  el("message").textContent = text;
+  el("message").style.color = bad ? "#b42318" : "#0756a5";
+}
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+async function countRows(table, target){
+  const {count,error}=await client.from(table).select("id",{count:"exact",head:true});
+  if(error) throw error;
+  el(target).textContent = count ?? 0;
+}
+async function loadAll(){
+  message("Loading school records...");
+  const [teachersResult,sectionsResult,classesResult] = await Promise.all([
+    client.from("teachers").select("id,staff_code,full_name,mobile,is_active"),
+    client.from("sections").select("id,class_id,section_name,class_teacher_id"),
+    client.from("classes").select("id,class_name").order("class_name")
+  ]);
+  if(teachersResult.error) throw teachersResult.error;
+  if(sectionsResult.error) throw sectionsResult.error;
+  if(classesResult.error) throw classesResult.error;
+  teachersCache=teachersResult.data||[];
+  sectionsCache=sectionsResult.data||[];
+  classesCache=classesResult.data||[];
+
+  const classById=Object.fromEntries(classesCache.map(c=>[c.id,c.class_name]));
+  const teacherById=Object.fromEntries(teachersCache.map(t=>[t.id,t.full_name]));
+  el("teacherRows").innerHTML = teachersCache.length ? teachersCache.map(t=>{
+    const assigned=sectionsCache.find(s=>s.class_teacher_id===t.id);
+    const assignment=assigned ? `${classById[assigned.class_id]||"Class"} - ${assigned.section_name}` : "Not assigned";
+    return `<tr><td>${safe(t.staff_code||"—")}</td><td>${safe(t.full_name)}</td><td>${safe(t.mobile||"—")}</td><td><span class="pill ${t.is_active?"":"off"}">${t.is_active?"Active":"Inactive"}</span></td><td>${safe(assignment)}</td></tr>`;
+  }).join("") : '<tr><td colspan="5">No teacher records found.</td></tr>';
+
+  el("teacherSelect").innerHTML='<option value="">Select teacher</option>'+teachersCache.filter(t=>t.is_active).map(t=>`<option value="${safe(t.id)}">${safe(t.full_name)} (${safe(t.staff_code||"No code")})</option>`).join("");
+  el("sectionSelect").innerHTML='<option value="">Select class / section</option>'+sectionsCache.map(s=>`<option value="${safe(s.id)}">${safe(classById[s.class_id]||"Class")} - ${safe(s.section_name)}${s.class_teacher_id?" · Assigned":""}</option>`).join("");
+  el("deleteSectionSelect").innerHTML='<option value="">Select class / section</option>'+sectionsCache.map(s=>`<option value="${safe(s.id)}">${safe(classById[s.class_id]||"Class")} - ${safe(s.section_name)}</option>`).join("");
+  el("newSectionClass").innerHTML='<option value="">Select class</option>'+classesCache.map(c=>`<option value="${safe(c.id)}">${safe(c.class_name)}</option>`).join("");
+
+  await Promise.all([
+    countRows("students","studentCount"),
+    countRows("teachers","teacherCount"),
+    countRows("classes","classCount"),
+    countRows("sections","sectionCount")
+  ]);
+  message("Admin dashboard loaded successfully.");
+  el("logoutButton").hidden=false;
+  el("assignButton").disabled=false;
+  el("unassignButton").disabled=false;
+}
+async function init(){
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(!session){location.href="login.html";return;}
+  const {data:profile,error:profileError}=await client.from("profiles")
+    .select("full_name,role,is_active").eq("id",session.user.id).single();
+  if(profileError) throw profileError;
+  if(profile.role!=="admin"||!profile.is_active){
+    await client.auth.signOut();location.href="login.html";return;
+  }
+  el("welcome").textContent="Welcome, "+(profile.full_name||"Admin");
+  await loadAll();
+ }catch(e){message("Dashboard error: "+(e.message||"Unable to load records."),true);}
+}
+el("assignButton").addEventListener("click",async()=>{
+ const teacherId=el("teacherSelect").value,sectionId=el("sectionSelect").value;
+ if(!teacherId||!sectionId){el("assignmentHint").textContent="Please select both a teacher and a section.";return;}
+ const already=sectionsCache.find(s=>s.class_teacher_id===teacherId && s.id!==sectionId);
+ if(already){el("assignmentHint").textContent="This teacher is already assigned to another section. Remove the old assignment first.";return;}
+ el("assignButton").disabled=true;
+ try{
+  const {error}=await client.from("sections").update({class_teacher_id:teacherId}).eq("id",sectionId);
+  if(error) throw error;
+  el("assignmentHint").textContent="Class Teacher assignment saved.";
+  await loadAll();
+ }catch(e){el("assignmentHint").textContent="Assignment failed: "+e.message;}
+ finally{el("assignButton").disabled=false;}
+});
+el("unassignButton").addEventListener("click",async()=>{
+ const sectionId=el("sectionSelect").value;
+ if(!sectionId){el("assignmentHint").textContent="Select a section first.";return;}
+ if(!confirm("Remove the Class Teacher assignment from this section?")) return;
+ el("unassignButton").disabled=true;
+ try{
+  const {error}=await client.from("sections").update({class_teacher_id:null}).eq("id",sectionId);
+  if(error) throw error;
+  el("assignmentHint").textContent="Class Teacher assignment removed.";
+  await loadAll();
+ }catch(e){el("assignmentHint").textContent="Could not remove assignment: "+e.message;}
+ finally{el("unassignButton").disabled=false;}
+});
+el("addClassButton").addEventListener("click",async()=>{
+ const name=el("className").value.trim();
+ if(!name){message("Enter a class name first.",true);return;}
+ el("addClassButton").disabled=true;
+ try{
+  const {error}=await client.from("classes").insert({class_name:name});
+  if(error) throw error;
+  el("className").value="";
+  await loadAll();
+  message("Class added successfully.");
+ }catch(e){message("Could not add class: "+e.message,true);}
+ finally{el("addClassButton").disabled=false;}
+});
+el("addSectionButton").addEventListener("click",async()=>{
+ const classId=el("newSectionClass").value,sectionName=el("newSectionName").value.trim();
+ if(!classId||!sectionName){message("Select a class and enter a section name.",true);return;}
+ el("addSectionButton").disabled=true;
+ try{
+  const {error}=await client.from("sections").insert({class_id:classId,section_name:sectionName});
+  if(error) throw error;
+  el("newSectionName").value="";
+  await loadAll();
+  message("Section added successfully.");
+ }catch(e){message("Could not add section: "+e.message,true);}
+ finally{el("addSectionButton").disabled=false;}
+});
+el("deleteSectionButton").addEventListener("click",async()=>{
+ const sectionId=el("deleteSectionSelect").value;
+ if(!sectionId){message("Select a section to delete.",true);return;}
+ const section=sectionsCache.find(s=>s.id===sectionId);
+ if(!section){message("Section not found. Refresh and try again.",true);return;}
+ if(section.class_teacher_id){message("This section has a Class Teacher assigned. Remove that assignment first.",true);return;}
+ el("deleteSectionButton").disabled=true;
+ try{
+  const {count,error:checkError}=await client.from("students").select("id",{count:"exact",head:true}).eq("section_id",sectionId);
+  if(checkError) throw checkError;
+  if((count||0)>0){message("This section has "+count+" student(s). Move the students to another section before deleting it.",true);return;}
+  const className=classesCache.find(c=>c.id===section.class_id)?.class_name||"Class";
+  if(!confirm(`Delete ${className} - ${section.section_name}? This cannot be undone.`)) return;
+  const {error}=await client.from("sections").delete().eq("id",sectionId);
+  if(error) throw error;
+  el("deleteSectionSelect").value="";
+  await loadAll();
+  message("Section deleted successfully.");
+ }catch(e){message("Could not delete section: "+e.message,true);}
+ finally{el("deleteSectionButton").disabled=false;}
+});
+el("logoutButton").addEventListener("click",async()=>{
+ el("logoutButton").disabled=true;
+ const {error}=await client.auth.signOut();
+ if(error){message("Logout failed: "+error.message,true);el("logoutButton").disabled=false;return;}
+ location.href="login.html";
+});
+init();
+</script>
+</body>
+</html>
