@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parent Dashboard - Stepping Stone Academy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef5ff;color:#18334f}header{background:#0756a5;color:#fff;padding:20px;text-align:center}main{max-width:900px;margin:24px auto;padding:0 16px 32px}.welcome,.child-card,.panel,.stat{background:#fff;border-radius:14px;box-shadow:0 5px 20px #0001}.welcome,.panel{padding:20px;margin-bottom:18px}.welcome h2{margin:0 0 8px}.muted{color:#64748b}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat{padding:16px;text-align:center}.stat span{display:block;color:#64748b;font-size:13px}.stat strong{display:block;font-size:26px;color:#0756a5;margin-top:7px}.children{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.child-card{padding:18px}.child-card h3{margin:0 0 10px;color:#0756a5}.child-card p{margin:7px 0}.attendance{border-top:1px solid #e5eaf1;margin-top:14px;padding-top:12px}.attendance strong{margin-right:12px}.message{padding:12px;border-radius:9px;background:#f3f7fc;color:#0756a5;line-height:1.5}.error{background:#fff1f0;color:#b42318}.empty{padding:20px;text-align:center;color:#64748b}.actions{display:flex;justify-content:flex-end;margin-top:18px}button{border:0;border-radius:8px;padding:12px 18px;background:#0756a5;color:white;font-size:15px;cursor:pointer}button:disabled{opacity:.6}@media(max-width:520px){.stats{gap:8px}.stat{padding:12px 5px}.stat strong{font-size:22px}.stat span{font-size:11px}}
+</style></head>
+<body>
+<header><h2>Stepping Stone Academy</h2><div>Parent Dashboard</div></header>
+<main>
+<section class="welcome"><h2 id="parentName">Welcome, Parent!</h2><p class="muted" id="parentInfo">Your linked children will appear here.</p><div id="message" class="message" role="status">Checking your account...</div></section>
+<section class="stats">
+ <div class="stat"><span>LINKED CHILDREN</span><strong id="childCount">—</strong></div>
+ <div class="stat"><span>PRESENT DAYS</span><strong id="presentCount">—</strong></div>
+ <div class="stat"><span>ABSENT DAYS</span><strong id="absentCount">—</strong></div>
+</section>
+<section class="panel"><h3>My Children</h3><div id="childrenList" class="children"><div class="empty">Loading children...</div></div></section>
+<div class="actions"><button id="logoutButton" type="button" hidden>Logout</button></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+// Use the same Supabase Project URL and Publishable Key as login.html.
+const SUPABASE_URL = "https://hfgjopivyssurwnauhbh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jdPcGa5os_Sgxy-GIyl8vg_OVuhOJZL";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+function showMessage(text,isError=false){$('message').textContent=text;$('message').className=isError?'message error':'message';}
+function setText(el,text){el.textContent=text==null||text===''?'—':String(text);}
+async function loadParentDashboard(){
+ try{
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  const session=sessionData.session;
+  if(!session){window.location.href='login.html';return;}
+  const {data:profile,error:profileError}=await client.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).single();
+  if(profileError)throw profileError;
+  if(profile.role!=='parent'||!profile.is_active){await client.auth.signOut();window.location.href='login.html';return;}
+  setText($('parentName'),'Welcome, '+(profile.full_name||'Parent')+'!');
+  const {data:parent,error:parentError}=await client.from('parents').select('id').eq('profile_id',session.user.id).single();
+  if(parentError)throw new Error('Parent record nahi mila. School Admin se sampark karein. ('+parentError.message+')');
+  const {data:links,error:linksError}=await client.from('student_parents').select('student_id').eq('parent_id',parent.id);
+  if(linksError)throw new Error('Linked children load nahi ho paaye. ('+linksError.message+')');
+  const studentIds=[...new Set((links||[]).map(x=>x.student_id).filter(Boolean))];
+  $('childCount').textContent=studentIds.length;
+  $('childrenList').innerHTML='';
+  if(!studentIds.length){$('parentInfo').textContent='No student is linked to this parent account yet.';$('childrenList').innerHTML='<div class="empty">Abhi koi child link nahi hai. School Admin se child linking karwayein.</div>';$('presentCount').textContent='0';$('absentCount').textContent='0';showMessage('Parent login successful. No linked children found yet.');$('logoutButton').hidden=false;return;}
+  const {data:students,error:studentsError}=await client.from('students').select('id,admission_no,full_name,section_id').in('id',studentIds);
+  if(studentsError)throw new Error('Student details load nahi ho paaye. ('+studentsError.message+')');
+  const sectionIds=[...new Set((students||[]).map(s=>s.section_id).filter(Boolean))];
+  let sectionMap={};
+  if(sectionIds.length){const {data:sections,error:sectionError}=await client.from('sections').select('id,section_name,class_id').in('id',sectionIds);if(sectionError)throw new Error('Class/Section details load nahi ho paaye. ('+sectionError.message+')');const classIds=[...new Set((sections||[]).map(s=>s.class_id).filter(Boolean))];let classMap={};if(classIds.length){const {data:classes,error:classError}=await client.from('classes').select('id,class_name').in('id',classIds);if(classError)throw new Error('Class details load nahi ho paaye. ('+classError.message+')');(classes||[]).forEach(c=>classMap[c.id]=c.class_name);}(sections||[]).forEach(s=>sectionMap[s.id]=(classMap[s.class_id]||'')+(s.section_name?(' - '+s.section_name):''));}
+  const {data:attendance,error:attendanceError}=await client.from('attendance').select('student_id,status').in('student_id',studentIds);
+  if(attendanceError)throw new Error('Attendance load nahi ho paayi. ('+attendanceError.message+')');
+  const records=attendance||[];const present=records.filter(a=>a.status==='P').length;const absent=records.filter(a=>a.status==='A').length;
+  $('presentCount').textContent=present;$('absentCount').textContent=absent;
+  $('parentInfo').textContent=students.length+' linked student(s) found.';
+  (students||[]).forEach(student=>{
+   const card=document.createElement('article');card.className='child-card';
+   const heading=document.createElement('h3');heading.textContent=student.full_name||'Student';card.appendChild(heading);
+   const admission=document.createElement('p');admission.textContent='Admission No.: '+(student.admission_no||'—');card.appendChild(admission);
+   const classLine=document.createElement('p');classLine.textContent='Class / Section: '+(sectionMap[student.section_id]||'Not assigned');card.appendChild(classLine);
+   const own=records.filter(a=>a.student_id===student.id);const p=own.filter(a=>a.status==='P').length,a=own.filter(a=>a.status==='A').length,l=own.filter(a=>a.status==='L').length;
+   const attendanceBox=document.createElement('div');attendanceBox.className='attendance';attendanceBox.textContent='Attendance: Present '+p+' · Absent '+a+' · Leave '+l;card.appendChild(attendanceBox);
+   $('childrenList').appendChild(card);
+  });
+  showMessage('Parent login successful. Linked children and attendance loaded.');$('logoutButton').hidden=false;
+ }catch(error){showMessage(error.message||'Dashboard load nahi ho paya.',true);$('childrenList').innerHTML='<div class="empty">Details could not be loaded. Please share the exact error with the School Admin.</div>';}
+}
+$('logoutButton').addEventListener('click',async()=>{const b=$('logoutButton');b.disabled=true;const {error}=await client.auth.signOut();if(error){showMessage(error.message,true);b.disabled=false;return;}window.location.href='login.html';});
+loadParentDashboard();
+</script></body></html>
